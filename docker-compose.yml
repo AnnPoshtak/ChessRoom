@@ -1,0 +1,54 @@
+services:
+  db:
+    image: postgres:alpine
+    environment:
+      POSTGRES_DB: chess_game
+      POSTGRES_USER: gamer
+      POSTGRES_PASSWORD: chess_gamer
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gamer -d chess_game"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    ports:
+      - "5433:5432"
+    networks:
+      - chess-network
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - ./backend/.env
+    ports:
+      - "8000:8000"
+    networks:
+      - chess-network
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    depends_on:
+      - backend
+    env_file:
+      - ./frontend/.env
+    environment:
+      NEXT_PUBLIC_BACKEND_URL: "http://localhost:8000"
+    ports:
+      - "3000:3000"
+    networks:
+      - chess-network
+
+volumes:
+  postgres_data:
+
+networks:
+  chess-network:
+    driver: bridge
