@@ -32,7 +32,6 @@ spring:
               - profile
 
 app:
-  jwt:
-    access-secret: ${JWT_SECRET}
-    refresh-secret: ${REFRESH_SECRET}
+  google:
+    client-id: ${CLIENT_ID}
   frontend-url: ${FRONTEND_URL}
