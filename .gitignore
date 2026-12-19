@@ -1,0 +1,60 @@
+# ==========================================
+# Secrets & Environment Variables
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# ==========================================
+# Java / Gradle / Spring Boot (Backend)
+# ==========================================
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+*.class
+*.jar
+*.war
+*.ear
+*.log
+hs_err_pid*
+replay_pid*
+
+# ==========================================
+# Node.js / Vite / React (Frontend)
+# ==========================================
+node_modules/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# Docker / Local Data
+# ==========================================
+postgres_data/
+*.db
+*.sqlite
+
+# ==========================================
+# IDEs & Editors
+# ==========================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+!.vscode/extensions.json
+.settings/
+.classpath
+.project
+
+# ==========================================
+# OS Files
+# ==========================================
+.DS_Store
+Thumbs.db
