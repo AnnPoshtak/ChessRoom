@@ -14,7 +14,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173") // заміни, якщо у фронту інший порт
 public class GoogleAuthController {
 
     @Value("${google.client-id}")
