@@ -7,6 +7,7 @@ import {
 } from 'react-router-dom';
 
 import AuthPage from './pages/AuthPage';
+import HomePage from './pages/HomePage';
 
 const ProtectedRoute = () => {
   const token = localStorage.getItem('cq_token');
@@ -23,6 +24,7 @@ export function App() {
         <Route path="/auth" element={<AuthPage />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/" element={<HomePage />} />
           {/* <Route path="/home" element={<HomePage />} /> */}
           {/* <Route path="/new-quest" element={<NewQuestPage />} /> */}
           {/* <Route path="/trip/:id" element={<TripPage />} /> */}

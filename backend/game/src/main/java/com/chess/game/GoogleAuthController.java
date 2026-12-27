@@ -1,5 +1,9 @@
 package com.chess.game;
 
+import com.chess.game.users.User;
+import com.chess.game.users.UserRepository;
+import com.chess.game.users.UserStatistics;
+import com.chess.game.users.UserStatisticsRepository;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdToken;
 import com.google.api.client.googleapis.auth.oauth2.GoogleIdTokenVerifier;
 import com.google.api.client.http.javanet.NetHttpTransport;
@@ -18,6 +22,14 @@ public class GoogleAuthController {
 
     @Value("${google.client-id}")
     private String clientId;
+
+    private final UserRepository userRepository;
+    private final UserStatisticsRepository statsRepository;
+
+    public GoogleAuthController(UserRepository userRepository, UserStatisticsRepository statsRepository) {
+        this.userRepository = userRepository;
+        this.statsRepository = statsRepository;
+    }
 
     @PostMapping("/google")
     public ResponseEntity<?> googleLogin(@RequestBody Map<String, String> body) {
@@ -43,11 +55,26 @@ public class GoogleAuthController {
             String email = payload.getEmail();
             String name = (String) payload.get("name");
             String picture = (String) payload.get("picture");
+            
+            User user = userRepository.findByEmail(email).orElseGet(() -> {
+                User newUser = new User();
+                newUser.setEmail(email);
+                newUser.setUsername(name != null ? name : email.split("@")[0]);
+                newUser.setAvatarUrl(picture);
+                User savedUser = userRepository.save(newUser);
+
+                UserStatistics stats = new UserStatistics();
+                stats.setUser(savedUser);
+                statsRepository.save(stats);
+
+                return savedUser;
+            });
 
             return ResponseEntity.ok(Map.of(
-                    "email", email,
-                    "name", name,
-                    "picture", picture
+                    "id", user.getId(),
+                    "email", user.getEmail(),
+                    "username", user.getUsername() != null ? user.getUsername() : "",
+                    "avatarUrl", user.getAvatarUrl() != null ? user.getAvatarUrl() : ""
             ));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
