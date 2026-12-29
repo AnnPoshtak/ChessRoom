@@ -6,7 +6,7 @@ services:
       POSTGRES_USER: gamer
       POSTGRES_PASSWORD: chess_gamer
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U gamer -d chess_game"]
       interval: 5s
@@ -33,16 +33,19 @@ services:
 
   frontend:
     build:
-      context: .
-      dockerfile: frontend/Dockerfile
+      context: ./frontend
+      dockerfile: Dockerfile
     depends_on:
       - backend
     env_file:
       - ./frontend/.env
     environment:
-      NEXT_PUBLIC_BACKEND_URL: "http://localhost:8000"
+      VITE_API_URL: "http://localhost:8000"
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
     ports:
-      - "3000:3000"
+      - "5173:5173"
     networks:
       - chess-network
 
