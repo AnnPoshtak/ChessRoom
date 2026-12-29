@@ -37,10 +37,3 @@ public class Friendship {
     }
 
 }
-
-
-enum FriendshipStatus {
-    PENDING,
-    ACCEPTED,
-    REJECTED
-}
