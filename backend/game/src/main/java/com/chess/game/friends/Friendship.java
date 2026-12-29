@@ -19,11 +19,11 @@ public class Friendship {
 
     @ManyToOne
     @JoinColumn(name = "requester_id", nullable = false)
-    private User requesterId;
+    private User requester;
 
     @ManyToOne
     @JoinColumn(name = "receiver_id", nullable = false)
-    private User receiverId;
+    private User receiver;
 
     @Column()
     @Enumerated(EnumType.STRING)
@@ -31,6 +31,7 @@ public class Friendship {
 
     @Column(name = "created_at")
     private LocalDateTime createdAt;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();
