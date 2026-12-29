@@ -1,10 +1,15 @@
 package com.chess.game.users;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "user_statistics")
+@Getter()
+@Setter()
 public class UserStatistics {
 
     @Id
@@ -32,24 +37,4 @@ public class UserStatistics {
     protected void onUpdate() {
         updatedAt = LocalDateTime.now();
     }
-
-    // Getters & Setters
-    public Integer getId() { return id; }
-    public User getUser() { return user; }
-    public void setUser(User user) { this.user = user; }
-
-    public Integer getRating() { return rating; }
-    public void setRating(Integer rating) { this.rating = rating; }
-
-    public Integer getGamesPlayed() { return gamesPlayed; }
-    public void setGamesPlayed(Integer gamesPlayed) { this.gamesPlayed = gamesPlayed; }
-
-    public Integer getWins() { return wins; }
-    public void setWins(Integer wins) { this.wins = wins; }
-
-    public Integer getLosses() { return losses; }
-    public void setLosses(Integer losses) { this.losses = losses; }
-
-    public Integer getDraws() { return draws; }
-    public void setDraws(Integer draws) { this.draws = draws; }
 }
