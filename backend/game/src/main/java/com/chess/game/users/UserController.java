@@ -1,59 +1,34 @@
 package com.chess.game.users;
 
+import com.chess.game.users.dto.UpdateProfileRequest;
+import com.chess.game.users.dto.UserProfileResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.Map;
 
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final UserRepository userRepository;
-    private final UserStatisticsRepository statsRepository;
+    private final UserService userService;
 
-    public UserController(UserRepository userRepository, UserStatisticsRepository statsRepository) {
-        this.userRepository = userRepository;
-        this.statsRepository = statsRepository;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> getProfile(@PathVariable Integer id) {
-        return userRepository.findById(id).map(user -> {
-            UserStatistics stats = statsRepository.findByUserId(id).orElse(null);
-            return ResponseEntity.ok(Map.of(
-                    "id", user.getId(),
-                    "email", user.getEmail(),
-                    "username", user.getUsername() != null ? user.getUsername() : "",
-                    "avatarUrl", user.getAvatarUrl() != null ? user.getAvatarUrl() : "",
-                    "stats", stats != null ? Map.of(
-                            "rating", stats.getRating(),
-                            "gamesPlayed", stats.getGamesPlayed(),
-                            "wins", stats.getWins(),
-                            "losses", stats.getLosses(),
-                            "draws", stats.getDraws()
-                    ) : Map.of()
-            ));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<UserProfileResponse> getProfile(@PathVariable Integer id) {
+        return userService.getProfile(id)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<?> updateProfile(@PathVariable Integer id, @RequestBody Map<String, String> body) {
-        return userRepository.findById(id).map(user -> {
-            if (body.containsKey("username") && !body.get("username").isBlank()) {
-                user.setUsername(body.get("username").trim());
-            }
-            if (body.containsKey("avatarUrl")) {
-                user.setAvatarUrl(body.get("avatarUrl"));
-            }
-            User updated = userRepository.save(user);
-
-            return ResponseEntity.ok(Map.of(
-                    "id", updated.getId(),
-                    "email", updated.getEmail(),
-                    "username", updated.getUsername() != null ? updated.getUsername() : "",
-                    "avatarUrl", updated.getAvatarUrl() != null ? updated.getAvatarUrl() : ""
-            ));
-        }).orElse(ResponseEntity.notFound().build());
+    public ResponseEntity<UserProfileResponse> updateProfile(
+            @PathVariable Integer id,
+            @RequestBody UpdateProfileRequest request
+    ) {
+        return userService.updateProfile(id, request)
+                .map(ResponseEntity::ok)
+                .orElse(ResponseEntity.notFound().build());
     }
 }
